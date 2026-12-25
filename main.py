@@ -135,7 +135,9 @@ async def upload_document(file: UploadFile = File(...)):
             detail=f"Unsupported file type '{suffix}'. Accepted: {', '.join(allowed_extensions)}",
         )
 
-    save_path = settings.upload_dir / file.filename
+    # Keep only the final name so "../" cannot escape the upload folder
+    safe_name = Path(file.filename.replace("\\", "/")).name
+    save_path = settings.upload_dir / safe_name
     try:
         with save_path.open("wb") as f:
             shutil.copyfileobj(file.file, f)
